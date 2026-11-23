@@ -1,8 +1,10 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Rock extends GameElement {
+public class Rock extends PushableElement {
 
     /**
      * Cria uma Rock na posicao indicada.

@@ -1,8 +1,10 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class WordMove extends GameElement {
+public class WordMove extends Word {
 
     /**
      * Cria uma WordMove na posicao indicada.

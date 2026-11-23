@@ -7,11 +7,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
-import objects.Baba;
-import objects.Dirt;
-import objects.GameElement;
-import objects.Wall;
+import objects.*;
 import pt.iscte.poo.gui.ImageTile;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
@@ -222,6 +220,48 @@ public class Room {
         for (ImageTile t : elements)
             if (t instanceof Wall && t.getPosition().equals(position))
                 return true;
+        return false;
+    }
+
+    /**
+     * Verifica se o elemento em position é "Pushable"
+     * @param position
+     * @return
+     */
+    public boolean isPushable(Point2D position) {
+        for (ImageTile t : elements)
+            if (t instanceof PushableElement && t.getPosition().equals(position))
+                return true;
+        return false;
+    }
+
+    /**
+     * Verifica se o elemento dado em position é uma "Word"
+     * @param position
+     * @return
+     */
+    public boolean isWord(Point2D position) {
+        for (ImageTile t : elements)
+            if (t instanceof Word && t.getPosition().equals(position))
+                return true;
+        return false;
+    }
+
+
+    public boolean pushAt(Point2D position, Direction d) {
+        for (ImageTile t : elements)
+            if (t instanceof PushableElement && t.getPosition().equals(position)) {
+                if (isWord(t.getPosition()) && isWord(t.getPosition().plus(d.asVector())))
+                    return false;
+                else if (isPushable(t.getPosition().plus(d.asVector())))
+                    if (pushAt(t.getPosition().plus(d.asVector()), d)) {
+                        return ((PushableElement) t).push(d);
+                    }
+                    else
+                        return false;
+                else
+                    return ((PushableElement) t).push(d);
+            }
         return false;
     }
 }

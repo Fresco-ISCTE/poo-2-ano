@@ -8,6 +8,7 @@ import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
 import pt.iscte.poo.utils.Direction;
+import pt.iscte.poo.utils.Point2D;
 
 public class GameEngine implements Observer {
 
@@ -18,12 +19,13 @@ public class GameEngine implements Observer {
     private Room currentRoom;
     private int currentLevel;
     private int lastTickProcessed = 0;
+    private int moves = 0;
 
     /**
      * Construtor privado (singleton): carrega o primeiro nivel.
      */
     private GameEngine() {
-        loadLevel(0);
+        loadLevel(4);
     }
 
     /**
@@ -71,7 +73,8 @@ public class GameEngine implements Observer {
      */
     private void updateStatus() {
         ImageGUI.getInstance().setStatusMessage(
-                "Nivel " + currentLevel);
+                "Nivel " + currentLevel +
+                " - Moves: " + moves);
     }
 
     /**
@@ -88,7 +91,19 @@ public class GameEngine implements Observer {
 
             if (Direction.isDirection(k)) {
                 Direction d = Direction.directionFor(k);
-                getPlayer().move(d);
+                Point2D newPos = getPlayer().getPosition().plus(d.asVector());
+
+                if (currentRoom.isPushable(newPos)) {
+                    if (currentRoom.pushAt(newPos, d)) {
+                        getPlayer().move(d);
+                        moves++;
+                    }
+                }
+
+                else if (getPlayer().move(d)) {
+                    moves++;
+                }
+                updateStatus();
             }
         }
 

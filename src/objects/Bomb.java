@@ -1,8 +1,10 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Bomb extends GameElement {
+public class Bomb extends PushableElement {
 
     /**
      * Cria uma Bomb na posicao indicada.

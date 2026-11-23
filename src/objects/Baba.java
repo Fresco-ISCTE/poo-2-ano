@@ -28,15 +28,20 @@ public class Baba extends GameElement {
     }
 
     /**
+     *
      * Altera a posicao do baba
      * @param d Direcao onde vai o baba
+     * @return true se a baba moveu-se
      */
-    public void move(Direction d) {
+    public boolean move(Direction d) {
         Point2D newPos = getPosition().plus(d.asVector());
 
         direction = d.getName();
 
-        if (!GameEngine.getInstance().getCurrentRoom().isWall(newPos) && GameEngine.getInstance().getCurrentRoom().isInside(newPos))
+        if (!GameEngine.getInstance().getCurrentRoom().isWall(newPos) && GameEngine.getInstance().getCurrentRoom().isInside(newPos)) {
             setPosition(newPos);
+            return true;
+        }
+        return false;
     }
 }

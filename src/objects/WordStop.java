@@ -1,8 +1,10 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class WordStop extends GameElement {
+public class WordStop extends Word {
 
     /**
      * Cria uma WordStop na posicao indicada.
