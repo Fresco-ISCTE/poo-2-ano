@@ -14,6 +14,17 @@ public class Box extends GameElement {
         super(position, LAYER_OBJECT);
     }
 
+    //Luis, depois temos de alterar isto por causa da regra das Words, nao sei ainda como fazer
+    @Override
+    public boolean isPassable(){
+        return true;
+    }
+
+    @Override
+    protected boolean isPushableBy(GameElement pusher) {
+        return false;
+    }
+
     /**
      * Devolve o nome da imagem.
      * @return nome da imagem

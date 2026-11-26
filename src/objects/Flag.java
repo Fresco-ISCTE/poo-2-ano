@@ -12,6 +12,11 @@ public class Flag extends GameElement {
         super(position, LAYER_OBJECT);
     }
 
+    @Override
+    protected boolean isPushableBy(GameElement pusher) {
+        return !(pusher instanceof Baba);
+    }
+
     /**
      * Devolve o nome da imagem.
      * @return nome da imagem

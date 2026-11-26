@@ -34,14 +34,20 @@ public class Baba extends GameElement {
      * @return true se a baba moveu-se
      */
     public boolean move(Direction d) {
+        this.direction = Direction.getName(d);
+
         Point2D newPos = getPosition().plus(d.asVector());
+        if (!getRoom().isInside(newPos))
+            return false;
 
-        direction = d.getName();
-
-        if (!GameEngine.getInstance().getCurrentRoom().isWall(newPos) && GameEngine.getInstance().getCurrentRoom().isInside(newPos)) {
-            setPosition(newPos);
-            return true;
+        for (GameElement e : getRoom().getTiles(newPos)) {
+            if (e.canBePushedTo(d, this))
+                e.push(d, this);
+            else if (!e.isPassable())
+                return false;
         }
-        return false;
+
+        setPosition(newPos);
+        return true;
     }
 }

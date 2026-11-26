@@ -12,6 +12,11 @@ public class Grass extends GameElement {
         super(position, LAYER_DECOR);
     }
 
+    @Override
+    public boolean isPassable(){
+        return true;
+    }
+
     /**
      * Devolve o nome da imagem.
      * @return nome da imagem

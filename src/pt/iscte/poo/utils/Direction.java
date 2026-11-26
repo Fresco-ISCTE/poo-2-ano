@@ -65,7 +65,11 @@ public enum Direction implements Serializable {
 	}
 
 	public String getName() {
-		switch (this) {
+		return getName(this);
+	}
+
+	public static String getName(Direction d) {
+		switch (d) {
 			case UP: return "u";
 			case DOWN: return "d";
 			case LEFT: return "l";

@@ -91,16 +91,8 @@ public class GameEngine implements Observer {
 
             if (Direction.isDirection(k)) {
                 Direction d = Direction.directionFor(k);
-                Point2D newPos = getPlayer().getPosition().plus(d.asVector());
 
-                if (currentRoom.isPushable(newPos)) {
-                    if (currentRoom.pushAt(newPos, d)) {
-                        getPlayer().move(d);
-                        moves++;
-                    }
-                }
-
-                else if (getPlayer().move(d)) {
+                if (getPlayer().move(d)) {
                     moves++;
                 }
                 updateStatus();
@@ -134,6 +126,6 @@ public class GameEngine implements Observer {
      * @return a Baba do nivel atual
      */
     public Baba getPlayer() {
-        return currentRoom.getPlayer();
+        return getCurrentRoom().getPlayer();
     }
 }

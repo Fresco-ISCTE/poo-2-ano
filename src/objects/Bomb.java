@@ -4,7 +4,7 @@ import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Bomb extends PushableElement {
+public class Bomb extends GameElement {
 
     /**
      * Cria uma Bomb na posicao indicada.
@@ -12,6 +12,11 @@ public class Bomb extends PushableElement {
      */
     public Bomb(Point2D position) {
         super(position, LAYER_OBJECT);
+    }
+
+    @Override
+    protected boolean isPushableBy(GameElement pusher) {
+        return true;
     }
 
     /**

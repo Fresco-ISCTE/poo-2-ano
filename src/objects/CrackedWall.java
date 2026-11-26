@@ -12,6 +12,11 @@ public class CrackedWall extends GameElement {
         super(position, LAYER_WALL);
     }
 
+    @Override
+    public boolean isPassable(){
+        return true;
+    }
+
     /**
      * Devolve o nome da imagem.
      * @return nome da imagem

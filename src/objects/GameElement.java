@@ -1,6 +1,9 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
+import pt.iscte.poo.game.Room;
 import pt.iscte.poo.gui.ImageTile;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 public abstract class GameElement implements ImageTile {
@@ -19,6 +22,48 @@ public abstract class GameElement implements ImageTile {
 
     private Point2D position;
     private final int layer;
+
+    protected boolean canBePushedTo(Direction d, GameElement pusher){
+        if (!isPushableBy(pusher))
+            return false;
+
+        Point2D next = getPosition().plus(d.asVector());
+        if (!getRoom().isInside(next))
+            return false;
+
+        for (GameElement e : getRoom().getTiles(next)) {
+            if (!e.canBePushedTo(d, this) && !e.isPassable())
+                return false;
+        }
+        return true;
+    }
+
+    protected boolean isPushableBy(GameElement pusher) {
+        return false;
+    }
+
+    //  default a false. @Luis Se tiveres alguma coisa contra avisa
+    public boolean isPassable(){
+        return false;
+    }
+
+    public boolean push(Direction d, GameElement pusher){
+        if (!canBePushedTo(d, pusher))
+            return false;
+
+        Point2D next = getPosition().plus(d.asVector());
+        for (GameElement e : getRoom().getTiles(next)) {
+            if (e.canBePushedTo(d, this))
+                e.push(d, this);
+        }
+
+        setPosition(next);
+        return true;
+    }
+
+    public Room getRoom() {
+        return GameEngine.getInstance().getCurrentRoom();
+    }
 
     /**
      * Cria um elemento numa posicao e camada.
