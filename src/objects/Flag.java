@@ -12,9 +12,23 @@ public class Flag extends GameElement {
         super(position, LAYER_OBJECT);
     }
 
+    /**
+     * A Flag pode ser empurrada por outros elementos, mas nao pela Baba.
+     * @param pusher elemento que empurra
+     * @return true se pusher nao for a Baba
+     */
     @Override
     protected boolean isPushableBy(GameElement pusher) {
         return !(pusher instanceof Baba);
+    }
+
+    /**
+     * Tocar na Flag faz ganhar o nivel.
+     * @return sempre true
+     */
+    @Override
+    public boolean isWin() {
+        return true;
     }
 
     /**

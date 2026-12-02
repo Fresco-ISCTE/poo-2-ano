@@ -12,6 +12,10 @@ public class Dirt extends GameElement {
         super(position, LAYER_FLOOR);
     }
 
+    /**
+     * Indica que outros elementos podem passar por cima.
+     * @return sempre true
+     */
     @Override
     public boolean isPassable(){
         return true;

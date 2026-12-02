@@ -2,8 +2,9 @@ package pt.iscte.poo.game;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.List;
 
-import objects.Baba;
+import objects.*;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -22,10 +23,15 @@ public class GameEngine implements Observer {
     private int moves = 0;
 
     /**
+     * Indica se a regra BOX IS WIN esta formada no nivel atual.
+     */
+    private boolean boxIsWin = false;
+
+    /**
      * Construtor privado (singleton): carrega o primeiro nivel.
      */
     private GameEngine() {
-        loadLevel(4);
+        loadLevel(0);
     }
 
     /**
@@ -47,6 +53,7 @@ public class GameEngine implements Observer {
             Room room = Room.readRoom(f);
             currentRoom = room;
             currentLevel = n;
+            checkWordRules();
             showRoom();
         } catch (FileNotFoundException e) {
             ImageGUI.getInstance().showMessage("Erro", "Ficheiro de nivel nao encontrado: " + f.getPath());
@@ -69,12 +76,13 @@ public class GameEngine implements Observer {
     }
 
     /**
-     * Atualiza a barra de estado com o nivel atual.
+     * Atualiza a barra de estado com o nivel atual, o numero de movimentos e o estado da regra BOX IS WIN.
      */
     private void updateStatus() {
         ImageGUI.getInstance().setStatusMessage(
                 "Nivel " + currentLevel +
-                " - Moves: " + moves);
+                " - Moves: " + moves +
+                " - BoxIsWin: " + boxIsWin);
     }
 
     /**
@@ -95,6 +103,7 @@ public class GameEngine implements Observer {
                 if (getPlayer().move(d)) {
                     moves++;
                 }
+                checkWordRules();
                 updateStatus();
             }
         }
@@ -104,6 +113,42 @@ public class GameEngine implements Observer {
             processTick();
         }
         ImageGUI.getInstance().update();
+    }
+
+    /**
+     * Indica se, a seguir a uma posicao e na direcao dada, estao as palavras IS e WIN.
+     * @param p posicao da primeira palavra da frase (ex.: BOX)
+     * @param d direcao de leitura (RIGHT ou DOWN)
+     * @return true se as duas posicoes seguintes tiverem IS e WIN
+     */
+    private boolean isSentence(Point2D p, Direction d) {
+        Point2D nextPos = p.plus(d.asVector());
+        if (currentRoom.isWord(nextPos, WordIs.class))
+            if (currentRoom.isWord(nextPos.plus(d.asVector()), WordWin.class))
+                return true;
+        return false;
+    }
+
+    /**
+     * Percorre as palavras do nivel e atualiza as regras ativas.
+     * Por agora so verifica a regra BOX IS WIN, na horizontal e na vertical.
+     */
+    private void checkWordRules() {
+        boxIsWin = false;
+        List<GameElement> elements =  getCurrentRoom().getAllElements();
+        for (GameElement e : elements)
+            if (e instanceof WordBox) {
+                if (isSentence(e.getPosition(), Direction.RIGHT) || isSentence(e.getPosition(), Direction.DOWN))
+                    boxIsWin = true;
+            }
+    }
+
+    /**
+     * Indica se a regra BOX IS WIN esta ativa.
+     * @return true se a Box for um elemento de vitoria
+     */
+    public boolean getBoxIsWin() {
+        return boxIsWin;
     }
 
     /**
@@ -127,5 +172,13 @@ public class GameEngine implements Observer {
      */
     public Baba getPlayer() {
         return getCurrentRoom().getPlayer();
+    }
+
+    /**
+     * Mostra uma mensagem e carrega o nivel seguinte.
+     */
+    public void loadNextLevel() {
+        ImageGUI.getInstance().showMessage("Next level", "Loading level: " + (currentLevel + 1));
+        loadLevel(currentLevel + 1);
     }
 }

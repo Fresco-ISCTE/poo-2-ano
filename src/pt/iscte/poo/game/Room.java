@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Scanner;
 
 import objects.*;
-import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
@@ -210,10 +209,27 @@ public class Room {
         return player;
     }
 
+    /**
+     * Devolve os elementos que estao numa posicao.
+     * @param point2D posicao a consultar
+     * @return lista com os elementos nessa posicao
+     */
     public List<GameElement> getTiles(Point2D point2D) {
         return this.elements.stream()
                 .filter( e -> e.getPosition().equals(point2D) )
                 .toList();
     }
 
+    /**
+     * Indica se existe numa posicao um elemento do tipo indicado (usado para as palavras).
+     * @param p posicao a verificar
+     * @param wordType classe da palavra procurada (ex.: WordIs.class)
+     * @return true se existir um elemento desse tipo na posicao
+     */
+    public boolean isWord (Point2D p, Class<?> wordType) {
+        for (GameElement e : getTiles(p))
+            if (wordType.isInstance(e))
+                return true;
+        return false;
+    }
 }

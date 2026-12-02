@@ -1,7 +1,5 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
-import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 public class WordWin extends Word {

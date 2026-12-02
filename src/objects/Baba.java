@@ -41,6 +41,10 @@ public class Baba extends GameElement {
             return false;
 
         for (GameElement e : getRoom().getTiles(newPos)) {
+            if (e.isWin()) {
+                GameEngine.getInstance().loadNextLevel();
+                return true;
+            }
             if (e.canBePushedTo(d, this))
                 e.push(d, this);
             else if (!e.isPassable())

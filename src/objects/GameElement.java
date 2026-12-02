@@ -23,6 +23,15 @@ public abstract class GameElement implements ImageTile {
     private Point2D position;
     private final int layer;
 
+    protected boolean Passable = false;
+
+    /**
+     * Indica se o elemento pode ser empurrado uma posicao na direcao indicada.
+     * Verifica em cadeia os elementos da posicao seguinte (tem de ser atravessaveis ou empurraveis).
+     * @param d direcao do empurrao
+     * @param pusher elemento que empurra
+     * @return true se puder ser empurrado
+     */
     protected boolean canBePushedTo(Direction d, GameElement pusher){
         if (!isPushableBy(pusher))
             return false;
@@ -38,15 +47,37 @@ public abstract class GameElement implements ImageTile {
         return true;
     }
 
+    /**
+     * Indica se o elemento pode ser empurrado por outro. Por omissao nao pode.
+     * @param pusher elemento que empurra
+     * @return true se puder ser empurrado por pusher
+     */
     protected boolean isPushableBy(GameElement pusher) {
         return false;
     }
 
-    //  default a false. @Luis Se tiveres alguma coisa contra avisa
+    /**
+     * Indica se outros elementos podem ocupar a mesma posicao que este.
+     * @return true se for atravessavel
+     */
     public boolean isPassable(){
+        return Passable;
+    }
+
+    /**
+     * Indica se tocar neste elemento faz ganhar o nivel. Por omissao nao faz.
+     * @return true se for um elemento de vitoria
+     */
+    public boolean isWin() {
         return false;
     }
 
+    /**
+     * Empurra o elemento uma posicao na direcao indicada, empurrando tambem os que estiverem a frente.
+     * @param d direcao do empurrao
+     * @param pusher elemento que empurra
+     * @return true se o elemento foi empurrado
+     */
     public boolean push(Direction d, GameElement pusher){
         if (!canBePushedTo(d, pusher))
             return false;
@@ -61,6 +92,10 @@ public abstract class GameElement implements ImageTile {
         return true;
     }
 
+    /**
+     * Devolve o nivel onde o elemento se encontra (o nivel atual).
+     * @return o nivel atual
+     */
     public Room getRoom() {
         return GameEngine.getInstance().getCurrentRoom();
     }

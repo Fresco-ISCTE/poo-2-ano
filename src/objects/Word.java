@@ -14,6 +14,11 @@ public abstract class Word extends GameElement {
         super(position, layer);
     }
 
+    /**
+     * Uma Word pode ser empurrada por qualquer elemento, exceto por outra Word.
+     * @param pusher elemento que empurra
+     * @return true se pusher nao for uma Word
+     */
     @Override
     protected boolean isPushableBy(GameElement pusher) {
         return !(pusher instanceof Word);

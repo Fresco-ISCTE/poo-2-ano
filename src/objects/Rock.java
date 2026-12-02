@@ -1,7 +1,5 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
-import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 public class Rock extends GameElement {
@@ -14,6 +12,11 @@ public class Rock extends GameElement {
         super(position, LAYER_OBJECT);
     }
 
+    /**
+     * Pode ser empurrada por qualquer elemento.
+     * @param pusher elemento que empurra
+     * @return sempre true
+     */
     @Override
     protected boolean isPushableBy(GameElement pusher) {
         return true;
