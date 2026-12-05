@@ -3,12 +3,18 @@ package pt.iscte.poo.game;
 import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.UUID;
 
 import objects.Baba;
-import objects.Box;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
+import pt.iscte.poo.score.LevelScore;
+import pt.iscte.poo.score.Score;
 import pt.iscte.poo.utils.Direction;
 
 public class GameEngine implements Observer {
@@ -21,8 +27,16 @@ public class GameEngine implements Observer {
     private int currentLevel;
     private int lastTickProcessed = 0;
     private int moves = 0;
+
+    private int levelRestarts = 0;
+    private Instant levelStartTime;
     private int totalMoves = 0;
+
+    private final Instant gameStartTime = Instant.now();
     private boolean gameOver = false;
+
+    private final ArrayList<LevelScore> levelScores = new ArrayList<LevelScore>();
+    private final String currentGameUUID = String.valueOf(UUID.randomUUID());
 
     /**
      * Construtor privado (singleton): carrega o primeiro nivel.
@@ -59,6 +73,7 @@ public class GameEngine implements Observer {
             currentRoom = Room.readRoom(f);
             currentLevel = n;
             moves = 0;
+            levelStartTime = Instant.now();
             currentRoom.updateRules();
             showRoom();
         } catch (FileNotFoundException e) {
@@ -86,9 +101,10 @@ public class GameEngine implements Observer {
      */
     private void updateStatus() {
         ImageGUI.getInstance().setStatusMessage(
-                "Nivel " + currentLevel +
+                "GameUUID: " + currentGameUUID + " - Nivel:" + currentLevel +
                         " - Movimentos: " + moves +
-                        " - Total: " + totalMoves);
+                        " - Total: " + totalMoves +
+                        " - Level Restarts: " + levelRestarts);
     }
 
     /**
@@ -104,7 +120,7 @@ public class GameEngine implements Observer {
             int k = ImageGUI.getInstance().keyPressed();
 
             if (k == KeyEvent.VK_R) {
-                loadLevel(currentLevel);
+                restartLevel();
             } else if (Direction.isDirection(k)) {
                 Direction d = Direction.directionFor(k);
 
@@ -151,22 +167,52 @@ public class GameEngine implements Observer {
     private void levelWon() {
         ImageGUI gui = ImageGUI.getInstance();
         gui.update();
+        saveLevelScore();
         int next = currentLevel + 1;
         if (levelFile(next).exists()) {
             gui.showMessage("Nivel completo", "A carregar o nivel " + next);
+            levelRestarts = 0;
             loadLevel(next);
         } else {
             gameOver = true;
+            saveScore();
             gui.showMessage("Fim do jogo", "Parabens! Total de movimentos: " + totalMoves);
+            gui.showMessage("Scores", Score.read());
         }
     }
 
     public void restartLevel() {
         ImageGUI.getInstance().showMessage("You lost!", "restarting level");
+        levelRestarts++;
         loadLevel(currentLevel);
-        moves = 0;
     }
 
+    private void saveScore(){
+        try {
+            Score.write(
+                    new Score(
+                            currentGameUUID,
+                            levelScores,
+                            totalMoves,
+                            Duration.between(gameStartTime, Instant.now() )
+                    )
+            );
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void saveLevelScore(){
+        this.levelScores.add(
+                new LevelScore(
+                        currentGameUUID,
+                        currentLevel,
+                        Duration.between(levelStartTime, Instant.now() ),
+                        moves,
+                        levelRestarts
+                )
+        );
+    }
     /**
      * Processa a passagem de um tick (usado mais tarde, p.e. pelo rastilho da bomba).
      */
