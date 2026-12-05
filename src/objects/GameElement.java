@@ -141,4 +141,21 @@ public abstract class GameElement implements ImageTile {
      */
     @Override
     public abstract String getName();
+
+    /**
+     * Indica se o elemento esta num buraco.
+     * @return true se houver um Hole na mesma posicao
+     */
+    public boolean isOnHole() {
+        return getRoom().getTiles(getPosition()).stream().anyMatch(e -> e instanceof Hole);
+    }
+
+    public boolean isOnOpenHole() {
+        return isOnHole() && !getRoom().getTiles(getPosition()).stream().anyMatch(e -> e instanceof Box);
+    }
+
+    public void onHole() {
+        if (isOnOpenHole())
+            getRoom().removeElement(this);
+    }
 }

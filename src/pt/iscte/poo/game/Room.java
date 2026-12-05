@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import objects.*;
+import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
@@ -272,5 +273,22 @@ public class Room {
         return getTiles(player.getPosition())
                 .stream()
                 .anyMatch(GameElement::isWin);
+    }
+
+    public void resolveHoles() {
+        List<GameElement> copy = new ArrayList<>(elements);
+
+        for (GameElement e : copy) {
+            if (e.isOnHole() && e.getLayer() >= GameElement.LAYER_OBJECT)
+                e.onHole();
+        }
+    }
+
+    public boolean removeElement(GameElement e) {
+        if (elements.remove(e)) {
+            ImageGUI.getInstance().removeImage(e);
+            return true;
+        }
+        return false;
     }
 }

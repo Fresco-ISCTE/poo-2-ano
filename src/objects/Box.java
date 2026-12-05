@@ -22,14 +22,6 @@ public class Box extends GameElement {
     }
 
     /**
-     * Indica se a Box esta a tapar um buraco.
-     * @return true se houver um Hole na mesma posicao
-     */
-    private boolean isOnHole() {
-        return getRoom().getTiles(getPosition()).stream().anyMatch(e -> e instanceof Hole);
-    }
-
-    /**
      * Sem regras a Box e transponivel. Com STOP fica intransponivel; com MOVE
      * tambem, porque e empurrada, exceto se estiver a tapar um buraco.
      * @return true se outros elementos puderem ficar em cima da Box

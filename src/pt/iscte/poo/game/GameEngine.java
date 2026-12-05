@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 import objects.Baba;
+import objects.Box;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -128,6 +129,12 @@ public class GameEngine implements Observer {
      * contraditorias e verifica se o nivel foi ganho.
      */
     private void afterMove() {
+        if (getPlayer().isOnOpenHole()) {
+            restartLevel();
+            return ;
+        }
+
+        currentRoom.resolveHoles();
         currentRoom.updateRules();
         if (currentRoom.hasConflictingRules()) {
             ImageGUI.getInstance().update();
@@ -152,6 +159,12 @@ public class GameEngine implements Observer {
             gameOver = true;
             gui.showMessage("Fim do jogo", "Parabens! Total de movimentos: " + totalMoves);
         }
+    }
+
+    public void restartLevel() {
+        ImageGUI.getInstance().showMessage("You lost!", "restarting level");
+        loadLevel(currentLevel);
+        moves = 0;
     }
 
     /**
