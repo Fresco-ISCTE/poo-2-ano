@@ -4,10 +4,12 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Scanner;
 
 import objects.*;
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
@@ -17,6 +19,7 @@ public class Room {
     private final int rows;
     private final List<GameElement> elements = new ArrayList<>();
     private Baba player;
+    private final EnumSet<Property> boxRules = EnumSet.noneOf(Property.class);
 
     /**
      * Cria um nivel vazio. Os niveis sao criados atraves de readRoom.
@@ -221,15 +224,53 @@ public class Room {
     }
 
     /**
-     * Indica se existe numa posicao um elemento do tipo indicado (usado para as palavras).
-     * @param p posicao a verificar
-     * @param wordType classe da palavra procurada (ex.: WordIs.class)
-     * @return true se existir um elemento desse tipo na posicao
+     * Recalcula as regras ativas. Uma regra BOX IS P existe quando ha uma WordIs
+     * com uma WordBox imediatamente antes e uma palavra de propriedade imediatamente
+     * depois, da esquerda para a direita ou de cima para baixo.
      */
-    public boolean isWord (Point2D p, Class<?> wordType) {
-        for (GameElement e : getTiles(p))
-            if (wordType.isInstance(e))
-                return true;
-        return false;
+    public void updateRules() {
+        boxRules.clear();
+        for (GameElement e : elements) {
+            if (!(e instanceof WordIs))
+                continue;
+            for (Direction d : List.of(Direction.RIGHT, Direction.DOWN)) {
+                Point2D before = e.getPosition().plus(d.opposite().asVector());
+                Point2D after = e.getPosition().plus(d.asVector());
+                if (getTiles(before).stream().anyMatch(t -> t instanceof WordBox))
+                    for (GameElement t : getTiles(after))
+                        if (t instanceof PropertyWord pw)
+                            boxRules.add(pw.getProperty());
+            }
+        }
+    }
+
+    /**
+     * Indica se a Box tem uma propriedade, segundo as regras ativas.
+     *
+     * @param p propriedade a verificar
+     * @return true se a regra BOX IS p estiver formada
+     */
+    public boolean boxHas(Property p) {
+        return boxRules.contains(p);
+    }
+
+    /**
+     * Indica se as regras ativas sao contraditorias (STOP e MOVE, ou MOVE e WIN).
+     *
+     * @return true se o nivel tiver de ser reiniciado
+     */
+    public boolean hasConflictingRules() {
+        return boxHas(Property.MOVE) && (boxHas(Property.STOP) || boxHas(Property.WIN));
+    }
+
+    /**
+     * Indica se a personagem esta numa posicao que faz ganhar o nivel.
+     *
+     * @return true se algum elemento na posicao da Baba for de vitoria
+     */
+    public boolean isPlayerOnWin() {
+        return getTiles(player.getPosition())
+                .stream()
+                .anyMatch(GameElement::isWin);
     }
 }

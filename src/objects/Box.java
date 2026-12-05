@@ -1,10 +1,8 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Point2D;
 
 public class Box extends GameElement {
-    private boolean Pushable = false;
 
     /**
      * Cria uma Box na posicao indicada.
@@ -12,36 +10,54 @@ public class Box extends GameElement {
      */
     public Box(Point2D position) {
         super(position, LAYER_OBJECT);
-        Passable = true;
     }
 
-    //Luis, depois temos de alterar isto por causa da regra das Words, nao sei ainda como fazer
     /**
-     * Indica se outros elementos podem passar por cima da Box.
-     * @return true se for atravessavel
+     * Indica se a Box tem uma propriedade, segundo as regras ativas no nivel.
+     * @param p propriedade a verificar
+     * @return true se a regra BOX IS p estiver formada
+     */
+    private boolean has(Property p) {
+        return getRoom().boxHas(p);
+    }
+
+    /**
+     * Indica se a Box esta a tapar um buraco.
+     * @return true se houver um Hole na mesma posicao
+     */
+    private boolean isOnHole() {
+        return getRoom().getTiles(getPosition()).stream().anyMatch(e -> e instanceof Hole);
+    }
+
+    /**
+     * Sem regras a Box e transponivel. Com STOP fica intransponivel; com MOVE
+     * tambem, porque e empurrada, exceto se estiver a tapar um buraco.
+     * @return true se outros elementos puderem ficar em cima da Box
      */
     @Override
-    public boolean isPassable(){
-        return Passable;
+    public boolean isPassable() {
+        if (has(Property.STOP))
+            return false;
+        return !has(Property.MOVE) || isOnHole();
     }
 
     /**
-     * Indica se a Box pode ser empurrada (por agora nunca pode).
+     * A Box so pode ser empurrada com BOX IS MOVE e se nao estiver a tapar um buraco.
      * @param pusher elemento que empurra
-     * @return valor do atributo Pushable
+     * @return true se puder ser empurrada
      */
     @Override
     protected boolean isPushableBy(GameElement pusher) {
-        return Pushable;
+        return has(Property.MOVE) && !isOnHole();
     }
 
     /**
-     * Indica se a Box faz ganhar o nivel, o que depende da regra BOX IS WIN estar formada.
-     * @return true se a regra BOX IS WIN estiver ativa
+     * Com BOX IS WIN, tocar na Box faz ganhar o nivel.
+     * @return true se a regra BOX IS WIN estiver formada
      */
     @Override
     public boolean isWin() {
-        return GameEngine.getInstance().getBoxIsWin();
+        return has(Property.WIN);
     }
 
     /**

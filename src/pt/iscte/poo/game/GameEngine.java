@@ -1,15 +1,14 @@
 package pt.iscte.poo.game;
 
+import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.List;
 
-import objects.*;
+import objects.Baba;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
 import pt.iscte.poo.utils.Direction;
-import pt.iscte.poo.utils.Point2D;
 
 public class GameEngine implements Observer {
 
@@ -21,11 +20,8 @@ public class GameEngine implements Observer {
     private int currentLevel;
     private int lastTickProcessed = 0;
     private int moves = 0;
-
-    /**
-     * Indica se a regra BOX IS WIN esta formada no nivel atual.
-     */
-    private boolean boxIsWin = false;
+    private int totalMoves = 0;
+    private boolean gameOver = false;
 
     /**
      * Construtor privado (singleton): carrega o primeiro nivel.
@@ -43,17 +39,26 @@ public class GameEngine implements Observer {
     }
 
     /**
+     * Devolve o ficheiro do nivel n.
+     * @param n numero do nivel
+     * @return ficheiro rooms/roomN.txt
+     */
+    private static File levelFile(int n) {
+        return new File(ROOMS_DIRECTORY, "room" + n + ".txt");
+    }
+
+    /**
      * Carrega o nivel n a partir do ficheiro rooms/roomN.txt e mostra-o na GUI.
      * Em caso de erro mostra uma mensagem com a causa.
      * @param n numero do nivel
      */
     public void loadLevel(int n) {
-        File f = new File(ROOMS_DIRECTORY, "room" + n + ".txt");
+        File f = levelFile(n);
         try {
-            Room room = Room.readRoom(f);
-            currentRoom = room;
+            currentRoom = Room.readRoom(f);
             currentLevel = n;
-            checkWordRules();
+            moves = 0;
+            currentRoom.updateRules();
             showRoom();
         } catch (FileNotFoundException e) {
             ImageGUI.getInstance().showMessage("Erro", "Ficheiro de nivel nao encontrado: " + f.getPath());
@@ -76,13 +81,13 @@ public class GameEngine implements Observer {
     }
 
     /**
-     * Atualiza a barra de estado com o nivel atual, o numero de movimentos e o estado da regra BOX IS WIN.
+     * Atualiza a barra de estado com o nivel atual e os movimentos.
      */
     private void updateStatus() {
         ImageGUI.getInstance().setStatusMessage(
                 "Nivel " + currentLevel +
-                " - Moves: " + moves +
-                " - BoxIsWin: " + boxIsWin);
+                        " - Movimentos: " + moves +
+                        " - Total: " + totalMoves);
     }
 
     /**
@@ -91,19 +96,22 @@ public class GameEngine implements Observer {
      */
     @Override
     public void update(Observed source) {
-        if (currentRoom == null)
+        if (currentRoom == null || gameOver)
             return;
 
         if (ImageGUI.getInstance().wasKeyPressed()) {
             int k = ImageGUI.getInstance().keyPressed();
 
-            if (Direction.isDirection(k)) {
+            if (k == KeyEvent.VK_R) {
+                loadLevel(currentLevel);
+            } else if (Direction.isDirection(k)) {
                 Direction d = Direction.directionFor(k);
 
                 if (getPlayer().move(d)) {
                     moves++;
+                    totalMoves++;
+                    afterMove();
                 }
-                checkWordRules();
                 updateStatus();
             }
         }
@@ -116,39 +124,34 @@ public class GameEngine implements Observer {
     }
 
     /**
-     * Indica se, a seguir a uma posicao e na direcao dada, estao as palavras IS e WIN.
-     * @param p posicao da primeira palavra da frase (ex.: BOX)
-     * @param d direcao de leitura (RIGHT ou DOWN)
-     * @return true se as duas posicoes seguintes tiverem IS e WIN
+     * Depois de um movimento: recalcula as regras, reinicia o nivel se forem
+     * contraditorias e verifica se o nivel foi ganho.
      */
-    private boolean isSentence(Point2D p, Direction d) {
-        Point2D nextPos = p.plus(d.asVector());
-        if (currentRoom.isWord(nextPos, WordIs.class))
-            if (currentRoom.isWord(nextPos.plus(d.asVector()), WordWin.class))
-                return true;
-        return false;
+    private void afterMove() {
+        currentRoom.updateRules();
+        if (currentRoom.hasConflictingRules()) {
+            ImageGUI.getInstance().update();
+            ImageGUI.getInstance().showMessage("Regras contraditorias", "O nivel vai recomecar.");
+            loadLevel(currentLevel);
+        } else if (currentRoom.isPlayerOnWin()) {
+            levelWon();
+        }
     }
 
     /**
-     * Percorre as palavras do nivel e atualiza as regras ativas.
-     * Por agora so verifica a regra BOX IS WIN, na horizontal e na vertical.
+     * Passa ao nivel seguinte ou, se nao houver mais niveis, termina o jogo.
      */
-    private void checkWordRules() {
-        boxIsWin = false;
-        List<GameElement> elements =  getCurrentRoom().getAllElements();
-        for (GameElement e : elements)
-            if (e instanceof WordBox) {
-                if (isSentence(e.getPosition(), Direction.RIGHT) || isSentence(e.getPosition(), Direction.DOWN))
-                    boxIsWin = true;
-            }
-    }
-
-    /**
-     * Indica se a regra BOX IS WIN esta ativa.
-     * @return true se a Box for um elemento de vitoria
-     */
-    public boolean getBoxIsWin() {
-        return boxIsWin;
+    private void levelWon() {
+        ImageGUI gui = ImageGUI.getInstance();
+        gui.update();
+        int next = currentLevel + 1;
+        if (levelFile(next).exists()) {
+            gui.showMessage("Nivel completo", "A carregar o nivel " + next);
+            loadLevel(next);
+        } else {
+            gameOver = true;
+            gui.showMessage("Fim do jogo", "Parabens! Total de movimentos: " + totalMoves);
+        }
     }
 
     /**
@@ -172,13 +175,5 @@ public class GameEngine implements Observer {
      */
     public Baba getPlayer() {
         return getCurrentRoom().getPlayer();
-    }
-
-    /**
-     * Mostra uma mensagem e carrega o nivel seguinte.
-     */
-    public void loadNextLevel() {
-        ImageGUI.getInstance().showMessage("Next level", "Loading level: " + (currentLevel + 1));
-        loadLevel(currentLevel + 1);
     }
 }

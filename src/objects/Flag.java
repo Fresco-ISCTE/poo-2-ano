@@ -23,6 +23,15 @@ public class Flag extends GameElement {
     }
 
     /**
+     * A Baba pode ficar em cima da Flag (e assim que ganha o nivel).
+     * @return sempre true
+     */
+    @Override
+    public boolean isPassable() {
+        return true;
+    }
+    
+    /**
      * Tocar na Flag faz ganhar o nivel.
      * @return sempre true
      */

@@ -23,8 +23,6 @@ public abstract class GameElement implements ImageTile {
     private Point2D position;
     private final int layer;
 
-    protected boolean Passable = false;
-
     /**
      * Indica se o elemento pode ser empurrado uma posicao na direcao indicada.
      * Verifica em cadeia os elementos da posicao seguinte (tem de ser atravessaveis ou empurraveis).
@@ -58,10 +56,11 @@ public abstract class GameElement implements ImageTile {
 
     /**
      * Indica se outros elementos podem ocupar a mesma posicao que este.
+     * Por omissao nao podem; os elementos atravessaveis sobrepoem.
      * @return true se for atravessavel
      */
     public boolean isPassable(){
-        return Passable;
+        return false;
     }
 
     /**
