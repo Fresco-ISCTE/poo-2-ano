@@ -42,6 +42,10 @@ public class Ghost extends GameElement implements PlayerMoveListener {
         return true;
     }
 
+    /**
+     * Outros elementos podem ocupar a mesma posicao que o Ghost.
+     * @return sempre true
+     */
     @Override
     public boolean isPassable() {
         return true;
@@ -61,6 +65,10 @@ public class Ghost extends GameElement implements PlayerMoveListener {
         }
     }
 
+    /**
+     * Quando a Baba se move, o Ghost move-se na direcao contraria.
+     * @param d direcao em que a Baba se moveu
+     */
     @Override
     public void onPlayerMove(Direction d) {
         move(d.opposite());

@@ -14,6 +14,9 @@ public class Wall extends GameElement {
         super(position, LAYER_WALL);
     }
 
+    /**
+     * Uma explosao transforma a Wall numa CrackedWall, na mesma posicao.
+     */
     @Override
     public void onExplosion() {
         getRoom().removeElement(this);

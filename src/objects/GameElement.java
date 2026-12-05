@@ -71,6 +71,10 @@ public abstract class GameElement implements ImageTile {
         return false;
     }
 
+    /**
+     * Indica se estar na mesma posicao que este elemento mata a Baba. Por omissao nao mata.
+     * @return true se for mortal
+     */
     public boolean isLethal(){
         return false;
     }
@@ -95,6 +99,9 @@ public abstract class GameElement implements ImageTile {
         return true;
     }
 
+    /**
+     * Reage a uma explosao. Por omissao o elemento desaparece do nivel.
+     */
     public void onExplosion() {
         getRoom().removeElement(this);
     }

@@ -26,6 +26,12 @@ public class Bomb extends GameElement {
         return true;
     }
 
+    /**
+     * Empurra a bomba e, se quem empurrou foi a Baba, acende o rastilho (10 ticks).
+     * @param d direcao do empurrao
+     * @param pusher elemento que empurra
+     * @return true se a bomba foi empurrada
+     */
     @Override
     public boolean push(Direction d, GameElement pusher){
         if (super.push(d, pusher)) {
@@ -36,14 +42,25 @@ public class Bomb extends GameElement {
         return false;
     }
 
+    /**
+     * Faz passar um tick no rastilho (diminui o contador de 1).
+     */
     public void tickBombTimer() {
         bombTimer--;
     }
 
+    /**
+     * Devolve o contador do rastilho.
+     * @return ticks que faltam para explodir, ou -1 se o rastilho nao esta aceso
+     */
     public int getBombTimer() {
         return bombTimer;
     }
 
+    /**
+     * Explode: aplica onExplosion a tudo o que esta nas 8 posicoes adjacentes e remove a bomba.
+     * Se a Baba for atingida o nivel reinicia e a explosao termina logo.
+     */
     public void explode() {
         for (Point2D p : super.getPosition().getWideNeighbourhoodPoints()) {
             for (GameElement e : getRoom().getTiles(p)) {

@@ -22,6 +22,9 @@ public class Dirt extends GameElement {
         return true;
     }
 
+    /**
+     * A terra nao e afetada por explosoes.
+     */
     @Override
     public void onExplosion() {
         // A terra nao explode

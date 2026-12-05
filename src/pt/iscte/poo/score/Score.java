@@ -39,14 +39,26 @@ public class Score implements Comparable<Score> {
         return Integer.compare(totalMoves, other.totalMoves);
     }
 
+    /**
+     * Constroi a linha deste jogo para o ficheiro de pontuacoes.
+     * @return linha no formato 0;uuid;tempoMs;movimentos;reinicios
+     */
     public String line(){
         return LINE_TYPE + ";" + gameUUID + ";" + time.toMillis() + ";" + totalMoves + ";" + getTotalRestarts();
     }
 
+    /**
+     * Devolve os resultados de cada nivel deste jogo.
+     * @return lista de resultados por nivel
+     */
     public ArrayList<LevelScore> getLevelScores() {
         return levelScores;
     }
 
+    /**
+     * Soma os reinicios de todos os niveis.
+     * @return total de reinicios
+     */
     private int getTotalRestarts() {
         return levelScores.stream()
                 .mapToInt(LevelScore::getRestarts)
@@ -54,11 +66,20 @@ public class Score implements Comparable<Score> {
     }
 
 
+    /**
+     * Devolve o caminho do ficheiro de pontuacoes.
+     * @return caminho de score/highscores.txt
+     */
     private static Path scoreFile() {
         return Path.of(SCORE_DIR, SCORE_FILE);
     }
 
 
+    /**
+     * Acrescenta um jogo as pontuacoes e guarda no ficheiro apenas os 10 melhores.
+     * @param score jogo a guardar
+     * @throws IOException se o ficheiro nao puder ser lido ou escrito
+     */
     public static void write(Score score) throws IOException {
         List<Score> all = new ArrayList<>(readAll());
         all.add(score);

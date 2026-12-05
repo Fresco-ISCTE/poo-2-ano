@@ -50,6 +50,9 @@ public class Baba extends GameElement {
         return true;
     }
 
+    /**
+     * Quando atingida por uma explosao a Baba morre, por isso o nivel e reiniciado.
+     */
     @Override
     public void onExplosion() {
         GameEngine.getInstance().restartLevel();

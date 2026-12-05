@@ -202,12 +202,18 @@ public class GameEngine implements Observer {
         return true;
     }
 
+    /**
+     * Reinicia o nivel atual depois de o jogador perder, contando mais um reinicio.
+     */
     public void restartLevel() {
         ImageGUI.getInstance().showMessage("You lost!", "restarting level");
         levelRestarts++;
         loadLevel(currentLevel);
     }
 
+    /**
+     * Guarda no ficheiro de pontuacoes o resultado do jogo completo.
+     */
     private void saveScore(){
         try {
             Score.write(
@@ -223,6 +229,9 @@ public class GameEngine implements Observer {
         }
     }
 
+    /**
+     * Regista o resultado do nivel que acabou de ser concluido (tempo, movimentos e reinicios).
+     */
     private void saveLevelScore(){
         this.levelScores.add(
                 new LevelScore(
