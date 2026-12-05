@@ -1,8 +1,9 @@
 package objects;
 
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Hole extends GameElement {
+public class Hole extends GameElement implements PlayerMoveListener {
 
     /**
      * Cria um Hole na posicao indicada.
@@ -21,6 +22,16 @@ public class Hole extends GameElement {
         return !getRoom()
                 .getTiles(getPosition()).stream()
                 .anyMatch(e -> e instanceof Box);
+    }
+
+    @Override
+    public void onPlayerMove(Direction d) {
+        if (!isOpen())
+            return ;
+
+        for (GameElement e : getRoom().getTiles(getPosition()))
+            if (e.getLayer() >= GameElement.LAYER_OBJECT)
+                getRoom().removeElement(e);
     }
 
     /**
