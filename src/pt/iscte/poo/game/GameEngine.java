@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 import objects.Baba;
+import objects.PlayerMoveListener;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -127,7 +128,7 @@ public class GameEngine implements Observer {
                 if (getPlayer().move(d)) {
                     moves++;
                     totalMoves++;
-                    afterMove();
+                    afterMove(d);
                 }
                 updateStatus();
             }
@@ -141,21 +142,25 @@ public class GameEngine implements Observer {
     }
 
     /**
-     * Depois de um movimento: recalcula as regras, reinicia o nivel se forem
-     * contraditorias e verifica se o nivel foi ganho.
+     * Depois de um movimento do jogador: verifica se morreu, move os elementos que
+     * reagem ao jogador, resolve os buracos, recalcula as regras e verifica a vitoria.
+     * @param d direcao em que o jogador se moveu
      */
-    private void afterMove() {
-        if (getPlayer().isOnOpenHole()) {
-            restartLevel();
-            return ;
-        }
+    private void afterMove(Direction d) {
+        if (playerDied())
+            return;
 
-        currentRoom.resolveHoles();
+        for (PlayerMoveListener listener : currentRoom.getPlayerMoveListeners())
+            listener.onPlayerMove(d);
+
+        if (playerDied())
+            return;
+
         currentRoom.updateRules();
         if (currentRoom.hasConflictingRules()) {
             ImageGUI.getInstance().update();
             ImageGUI.getInstance().showMessage("Regras contraditorias", "O nivel vai recomecar.");
-            loadLevel(currentLevel);
+            restartLevel();
         } else if (currentRoom.isPlayerOnWin()) {
             levelWon();
         }
@@ -179,6 +184,19 @@ public class GameEngine implements Observer {
             gui.showMessage("Fim do jogo", "Parabens! Total de movimentos: " + totalMoves);
             gui.showMessage("Scores", Score.read());
         }
+    }
+
+    /**
+     * Se o jogador estiver numa posicao mortal, reinicia o nivel.
+     * @return true se o jogador morreu
+     */
+    private boolean playerDied() {
+        if (!currentRoom.isPlayerOnLethal())
+            return false;
+
+        restartLevel();
+
+        return true;
     }
 
     public void restartLevel() {

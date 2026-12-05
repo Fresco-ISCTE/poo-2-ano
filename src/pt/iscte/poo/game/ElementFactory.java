@@ -1,20 +1,6 @@
 package pt.iscte.poo.game;
 
-import objects.Baba;
-import objects.Bomb;
-import objects.Box;
-import objects.CrackedWall;
-import objects.Flag;
-import objects.GameElement;
-import objects.Grass;
-import objects.Hole;
-import objects.Rock;
-import objects.Wall;
-import objects.WordBox;
-import objects.WordIs;
-import objects.WordMove;
-import objects.WordStop;
-import objects.WordWin;
+import objects.*;
 import pt.iscte.poo.utils.Point2D;
 
 /**
@@ -62,6 +48,12 @@ public final class ElementFactory {
             if (!directionLetter.matches("[urdl]"))
                 throw new InvalidLevelException("direcao invalida '" + directionLetter + "' (use u, r, d ou l)");
             return new Baba(p, directionLetter);
+        } else if (name.equals("ghost")) {
+            if (directionLetter == null)
+                throw new InvalidLevelException("o ghost precisa de uma direcao (u, r, d ou l)");
+            if (!directionLetter.matches("[urdl]"))
+                throw new InvalidLevelException("direcao invalida '" + directionLetter + "' (use u, r, d ou l)");
+            return new Ghost(p, directionLetter);
         }
         if (directionLetter != null)
             throw new InvalidLevelException("o objeto '" + name + "' nao aceita direcao");

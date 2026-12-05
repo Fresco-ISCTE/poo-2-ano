@@ -275,14 +275,6 @@ public class Room {
                 .anyMatch(GameElement::isWin);
     }
 
-    public void resolveHoles() {
-        List<GameElement> copy = new ArrayList<>(elements);
-
-        for (GameElement e : copy) {
-            if (e.isOnHole() && e.getLayer() >= GameElement.LAYER_OBJECT)
-                e.onHole();
-        }
-    }
 
     public boolean removeElement(GameElement e) {
         if (elements.remove(e)) {
@@ -291,4 +283,22 @@ public class Room {
         }
         return false;
     }
+
+    public List<PlayerMoveListener> getPlayerMoveListeners() {
+        return elements.stream()
+                .filter(e -> e instanceof PlayerMoveListener)
+                .map(e -> (PlayerMoveListener) e)
+                .toList();
+    }
+
+    /**
+     * Indica se o jogador esta numa posicao que o mata.
+     * @return true se algum elemento na posicao da Baba for mortal
+     */
+    public boolean isPlayerOnLethal() {
+        return getTiles(player.getPosition())
+                .stream()
+                .anyMatch(GameElement::isLethal);
+    }
+
 }

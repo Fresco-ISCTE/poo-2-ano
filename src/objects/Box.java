@@ -60,4 +60,13 @@ public class Box extends GameElement {
     public String getName() {
         return "box";
     }
+
+
+    private boolean isOnHole() {
+        return getRoom()
+                .getTiles(getPosition())
+                .stream()
+                .anyMatch(e -> e instanceof Hole);
+    }
+
 }

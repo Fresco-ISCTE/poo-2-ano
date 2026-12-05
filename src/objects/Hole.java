@@ -12,6 +12,17 @@ public class Hole extends GameElement {
         super(position, LAYER_DECOR);
     }
 
+    @Override
+    public boolean isLethal(){
+        return isOpen();
+    }
+
+    private boolean isOpen() {
+        return !getRoom()
+                .getTiles(getPosition()).stream()
+                .anyMatch(e -> e instanceof Box);
+    }
+
     /**
      * Indica que outros elementos podem passar por cima.
      * @return sempre true
