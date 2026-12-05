@@ -1,11 +1,8 @@
 package objects;
 
-import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Baba extends GameElement {
-
-    private String direction;
+public class Baba extends Character {
 
     /**
      * Cria a Baba numa posicao, virada para uma direcao.
@@ -13,8 +10,7 @@ public class Baba extends GameElement {
      * @param direction letra da direcao inicial (u, r, d ou l)
      */
     public Baba(Point2D position, String direction) {
-        super(position, LAYER_CHARACTER);
-        this.direction = direction;
+        super(position, LAYER_CHARACTER, direction);
     }
 
     /**
@@ -23,43 +19,7 @@ public class Baba extends GameElement {
      */
     @Override
     public String getName() {
-        return "baba-" + direction;
+        return "baba-" + super.getDirection();
     }
 
-    /**
-     * Altera a posicao da baba, empurrando o que estiver a frente.
-     * @param d direcao do movimento
-     * @return true se a baba se moveu
-     */
-    public boolean move(Direction d) {
-        this.direction = letterFor(d);
-
-        Point2D newPos = getPosition().plus(d.asVector());
-        if (!getRoom().isInside(newPos))
-            return false;
-
-        for (GameElement e : getRoom().getTiles(newPos)) {
-            if (e.canBePushedTo(d, this))
-                e.push(d, this);
-            else if (!e.isPassable())
-                return false;
-        }
-
-        setPosition(newPos);
-        return true;
-    }
-
-    /**
-     * Converte uma direcao na letra usada no nome da imagem (u, r, d, l).
-     * @param d direcao
-     * @return letra correspondente
-     */
-    private static String letterFor(Direction d) {
-        switch (d) {
-            case UP: return "u";
-            case DOWN: return "d";
-            case LEFT: return "l";
-            default: return "r";
-        }
-    }
 }
