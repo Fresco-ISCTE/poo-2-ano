@@ -1,5 +1,6 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
@@ -47,6 +48,11 @@ public class Baba extends GameElement {
 
         setPosition(newPos);
         return true;
+    }
+
+    @Override
+    public void onExplosion() {
+        GameEngine.getInstance().restartLevel();
     }
 
     /**

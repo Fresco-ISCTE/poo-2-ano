@@ -1,5 +1,6 @@
 package pt.iscte.poo.game;
 
+import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
@@ -160,7 +161,7 @@ public class Room {
      * Acrescenta um elemento ao nivel, na posicao que ele indica.
      * @param e elemento a acrescentar
      */
-    private void addElement(GameElement e) {
+    public void addElement(GameElement e) {
         elements.add(e);
     }
 
@@ -274,7 +275,6 @@ public class Room {
                 .stream()
                 .anyMatch(GameElement::isWin);
     }
-
 
     public boolean removeElement(GameElement e) {
         if (elements.remove(e)) {

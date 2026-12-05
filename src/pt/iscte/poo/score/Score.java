@@ -4,12 +4,9 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-public class Score {
+public class Score implements Comparable<Score> {
 
     public static final String LINE_TYPE = "0";
 
@@ -27,6 +24,19 @@ public class Score {
         this.levelScores = levelScores;
         this.totalMoves = totalMoves;
         this.time = time;
+    }
+
+    /**
+     * Ordena do melhor para o pior: menor tempo primeiro e, em caso de empate, menos movimentos.
+     * @param other outro jogo a comparar
+     * @return negativo, zero ou positivo, conforme este jogo seja melhor, igual ou pior
+     */
+    @Override
+    public int compareTo(Score other) {
+        int byTime = time.compareTo(other.time);
+        if (byTime != 0)
+            return byTime;
+        return Integer.compare(totalMoves, other.totalMoves);
     }
 
     public String line(){

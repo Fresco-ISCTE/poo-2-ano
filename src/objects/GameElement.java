@@ -95,6 +95,10 @@ public abstract class GameElement implements ImageTile {
         return true;
     }
 
+    public void onExplosion() {
+        getRoom().removeElement(this);
+    }
+
     /**
      * Devolve o nivel onde o elemento se encontra (o nivel atual).
      * @return o nivel atual
