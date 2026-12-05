@@ -61,6 +61,7 @@ public final class ElementFactory {
         return switch (name) {
             case "rock" -> new Rock(p);
             case "bomb" -> new Bomb(p);
+            case "acid" -> new Acid(p);
             case "box" -> new Box(p);
             case "flag" -> new Flag(p);
             case "wordBox" -> new WordBox(p);
