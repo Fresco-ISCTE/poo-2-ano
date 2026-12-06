@@ -20,14 +20,26 @@ public class LevelScore {
         this.restarts = restarts;
     }
 
+    /**
+     * Devolve o identificador do jogo a que este resultado pertence.
+     * @return identificador do jogo
+     */
     public String getGameUUID() {
         return gameUUID;
     }
 
+    /**
+     * Devolve o numero de reinicios feitos neste nivel.
+     * @return numero de reinicios
+     */
     public int getRestarts() {
         return restarts;
     }
 
+    /**
+     * Constroi a linha deste resultado para o ficheiro de pontuacoes.
+     * @return linha no formato 1;uuid;nivel;tempoMs;movimentos;reinicios
+     */
     public String line()  {
         return LINE_TYPE + ";" + this.gameUUID + ";" + this.level + ";" + time.toMillis() + ";" + moves + ";" + restarts;
     }

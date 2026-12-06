@@ -4,12 +4,9 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-public class Score {
+public class Score implements Comparable<Score> {
 
     public static final String LINE_TYPE = "0";
 
@@ -29,14 +26,39 @@ public class Score {
         this.time = time;
     }
 
+    /**
+     * Ordena do melhor para o pior: menor tempo primeiro e, em caso de empate, menos movimentos.
+     * @param other outro jogo a comparar
+     * @return negativo, zero ou positivo, conforme este jogo seja melhor, igual ou pior
+     */
+    @Override
+    public int compareTo(Score other) {
+        int byTime = time.compareTo(other.time);
+        if (byTime != 0)
+            return byTime;
+        return Integer.compare(totalMoves, other.totalMoves);
+    }
+
+    /**
+     * Constroi a linha deste jogo para o ficheiro de pontuacoes.
+     * @return linha no formato 0;uuid;tempoMs;movimentos;reinicios
+     */
     public String line(){
         return LINE_TYPE + ";" + gameUUID + ";" + time.toMillis() + ";" + totalMoves + ";" + getTotalRestarts();
     }
 
+    /**
+     * Devolve os resultados de cada nivel deste jogo.
+     * @return lista de resultados por nivel
+     */
     public ArrayList<LevelScore> getLevelScores() {
         return levelScores;
     }
 
+    /**
+     * Soma os reinicios de todos os niveis.
+     * @return total de reinicios
+     */
     private int getTotalRestarts() {
         return levelScores.stream()
                 .mapToInt(LevelScore::getRestarts)
@@ -44,11 +66,20 @@ public class Score {
     }
 
 
+    /**
+     * Devolve o caminho do ficheiro de pontuacoes.
+     * @return caminho de score/highscores.txt
+     */
     private static Path scoreFile() {
         return Path.of(SCORE_DIR, SCORE_FILE);
     }
 
 
+    /**
+     * Acrescenta um jogo as pontuacoes e guarda no ficheiro apenas os 10 melhores.
+     * @param score jogo a guardar
+     * @throws IOException se o ficheiro nao puder ser lido ou escrito
+     */
     public static void write(Score score) throws IOException {
         List<Score> all = new ArrayList<>(readAll());
         all.add(score);

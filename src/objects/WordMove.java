@@ -12,6 +12,10 @@ public class WordMove extends PropertyWord {
         super(position);
     }
 
+    /**
+     * Devolve a propriedade representada por esta palavra.
+     * @return Property.MOVE
+     */
     @Override
     public Property getProperty() {
         return Property.MOVE;

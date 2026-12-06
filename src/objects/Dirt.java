@@ -1,5 +1,6 @@
 package objects;
 
+import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.utils.Point2D;
 
 public class Dirt extends GameElement {
@@ -19,6 +20,14 @@ public class Dirt extends GameElement {
     @Override
     public boolean isPassable(){
         return true;
+    }
+
+    /**
+     * A terra nao e afetada por explosoes.
+     */
+    @Override
+    public void onExplosion() {
+        // A terra nao explode
     }
 
     /**

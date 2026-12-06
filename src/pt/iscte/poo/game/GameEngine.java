@@ -7,9 +7,12 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import objects.Baba;
+import objects.Bomb;
+import objects.GameElement;
 import objects.PlayerMoveListener;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
@@ -199,12 +202,18 @@ public class GameEngine implements Observer {
         return true;
     }
 
+    /**
+     * Reinicia o nivel atual depois de o jogador perder, contando mais um reinicio.
+     */
     public void restartLevel() {
         ImageGUI.getInstance().showMessage("You lost!", "restarting level");
         levelRestarts++;
         loadLevel(currentLevel);
     }
 
+    /**
+     * Guarda no ficheiro de pontuacoes o resultado do jogo completo.
+     */
     private void saveScore(){
         try {
             Score.write(
@@ -220,6 +229,9 @@ public class GameEngine implements Observer {
         }
     }
 
+    /**
+     * Regista o resultado do nivel que acabou de ser concluido (tempo, movimentos e reinicios).
+     */
     private void saveLevelScore(){
         this.levelScores.add(
                 new LevelScore(
@@ -235,6 +247,19 @@ public class GameEngine implements Observer {
      * Processa a passagem de um tick (usado mais tarde, p.e. pelo rastilho da bomba).
      */
     private void processTick() {
+        List<GameElement> copy = new ArrayList<>(currentRoom.getAllElements());
+
+        for (GameElement e : copy ) {
+            if (e instanceof Bomb) {
+                if (((Bomb) e).getBombTimer() > 0) {
+                    ((Bomb) e).tickBombTimer();
+                }
+                if (((Bomb) e).getBombTimer() == 0) {
+                    ((Bomb) e).explode();
+                }
+            }
+        }
+
         lastTickProcessed++;
     }
 

@@ -1,5 +1,6 @@
 package pt.iscte.poo.game;
 
+import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
@@ -160,7 +161,7 @@ public class Room {
      * Acrescenta um elemento ao nivel, na posicao que ele indica.
      * @param e elemento a acrescentar
      */
-    private void addElement(GameElement e) {
+    public void addElement(GameElement e) {
         elements.add(e);
     }
 
@@ -275,7 +276,11 @@ public class Room {
                 .anyMatch(GameElement::isWin);
     }
 
-
+    /**
+     * Remove um elemento do nivel e da janela de jogo.
+     * @param e elemento a remover
+     * @return true se o elemento existia no nivel
+     */
     public boolean removeElement(GameElement e) {
         if (elements.remove(e)) {
             ImageGUI.getInstance().removeImage(e);
@@ -284,6 +289,10 @@ public class Room {
         return false;
     }
 
+    /**
+     * Devolve os elementos que reagem aos movimentos do jogador.
+     * @return lista de elementos que implementam PlayerMoveListener
+     */
     public List<PlayerMoveListener> getPlayerMoveListeners() {
         return elements.stream()
                 .filter(e -> e instanceof PlayerMoveListener)

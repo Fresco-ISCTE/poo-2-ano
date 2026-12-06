@@ -62,6 +62,10 @@ public class Box extends GameElement {
     }
 
 
+    /**
+     * Indica se a Box esta a tapar um buraco.
+     * @return true se houver um Hole na mesma posicao
+     */
     private boolean isOnHole() {
         return getRoom()
                 .getTiles(getPosition())
