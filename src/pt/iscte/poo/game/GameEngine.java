@@ -7,13 +7,11 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import objects.Baba;
-import objects.Bomb;
-import objects.GameElement;
 import objects.PlayerMoveListener;
+import objects.Tickable;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -159,6 +157,8 @@ public class GameEngine implements Observer {
         if (playerDied())
             return;
 
+        currentRoom.resolveAcids();
+        currentRoom.resolveHoles();
         currentRoom.updateRules();
         if (currentRoom.hasConflictingRules()) {
             ImageGUI.getInstance().update();
@@ -194,7 +194,7 @@ public class GameEngine implements Observer {
      * @return true se o jogador morreu
      */
     private boolean playerDied() {
-        if (!currentRoom.isPlayerOnLethal())
+        if (!currentRoom.isPlayerOnLethal() && !currentRoom.anyElementKilledPlayer())
             return false;
 
         restartLevel();
@@ -244,23 +244,17 @@ public class GameEngine implements Observer {
         );
     }
     /**
-     * Processa a passagem de um tick (usado mais tarde, p.e. pelo rastilho da bomba).
+     * Processa a passagem de um tick: avisa os elementos Tickable e verifica se o jogador morreu.
      */
     private void processTick() {
-        List<GameElement> copy = new ArrayList<>(currentRoom.getAllElements());
-
-        for (GameElement e : copy ) {
-            if (e instanceof Bomb) {
-                if (((Bomb) e).getBombTimer() > 0) {
-                    ((Bomb) e).tickBombTimer();
-                }
-                if (((Bomb) e).getBombTimer() == 0) {
-                    ((Bomb) e).explode();
-                }
-            }
-        }
-
         lastTickProcessed++;
+        if (gameOver)
+            return;
+
+        for (Tickable t : currentRoom.getTickables())
+            t.onTick();
+
+        playerDied();
     }
 
     /**

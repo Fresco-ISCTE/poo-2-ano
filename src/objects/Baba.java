@@ -22,4 +22,12 @@ public class Baba extends GameCharacter {
         return "baba-" + super.getDirection();
     }
 
+
+    /**
+     * A Baba nao e removida pela explosao: a bomba marca o nivel como perdido
+     * e o motor de jogo reinicia o nivel.
+     */
+    @Override
+    public void onExplosion() {
+    }
 }

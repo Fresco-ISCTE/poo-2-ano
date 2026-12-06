@@ -19,9 +19,9 @@ public abstract class GameCharacter extends GameElement{
     }
 
     /**
-     * Altera a posicao da ghost, empurrando o que estiver a frente.
+     * Altera a posicao do GameCharacter, empurrando o que estiver a frente.
      * @param d direcao do movimento
-     * @return true se a ghost se moveu
+     * @return true o GameCharacter se moveu
      */
     public boolean move(Direction d) {
         this.direction = letterFor(d);
@@ -33,12 +33,22 @@ public abstract class GameCharacter extends GameElement{
         for (GameElement e : getRoom().getTiles(newPos)) {
             if (e.canBePushedTo(d, this))
                 e.push(d, this);
-            else if (!e.isPassable())
+            else if (isBlockedBy(e))
                 return false;
         }
 
         setPosition(newPos);
         return true;
+    }
+
+    /**
+     * Indica se um elemento que nao pode ser empurrado impede a personagem de avancar.
+     * Por omissao bloqueia tudo o que nao for atravessavel; as subclasses podem alterar.
+     * @param e elemento na posicao de destino
+     * @return true se o elemento bloquear a personagem
+     */
+    protected boolean isBlockedBy(GameElement e) {
+        return !e.isPassableBy(this);
     }
 
     /**
@@ -55,6 +65,10 @@ public abstract class GameCharacter extends GameElement{
         }
     }
 
+    /**
+     * Devolve a letra da direcao para onde a personagem esta virada.
+     * @return letra da direcao (u, r, d ou l)
+     */
     public String getDirection() {
         return direction;
     }

@@ -21,6 +21,7 @@ public class Room {
     private final int rows;
     private final List<GameElement> elements = new ArrayList<>();
     private Baba player;
+    private boolean playerKilled = false;
     private final EnumSet<Property> boxRules = EnumSet.noneOf(Property.class);
 
     /**
@@ -310,4 +311,59 @@ public class Room {
                 .anyMatch(GameElement::isLethal);
     }
 
+    /**
+     * Resolve os buracos: os objetos que estejam em buracos abertos desaparecem.
+     * Deve ser chamado depois de todos os elementos se moverem.
+     */
+    public void resolveHoles() {
+        List<Hole> holes = elements.stream()
+                .filter(e -> e instanceof Hole)
+                .map(e -> (Hole) e)
+                .toList();
+        for (Hole h : holes)
+            h.swallow();
+    }
+
+    /**
+     * Indica se algum elemento provocou a morte do jogador no ultimo movimento
+     * (p.e. uma ghost que tocou na Flag ou acido empurrado diretamente pela Baba).
+     * @return true se o jogador deve morrer
+     */
+    public boolean anyElementKilledPlayer() {
+        return playerKilled || elements.stream().anyMatch(GameElement::hasKilledPlayer);
+    }
+
+    /**
+     * Marca o jogador como morto, p.e. por uma explosao (o elemento que o matou
+     * pode ja ter sido removido do nivel).
+     */
+    public void killPlayer() {
+        playerKilled = true;
+    }
+
+    /**
+     * Resolve o acido: as pedras que estejam na mesma posicao que um acido desaparecem.
+     * Deve ser chamado depois de todos os elementos se moverem.
+     */
+    public void resolveAcids() {
+        List<Acid> acids = elements.stream()
+                .filter(e -> e instanceof Acid)
+                .map(e -> (Acid) e)
+                .toList();
+        for (Acid a : acids)
+            a.meltRocks();
+    }
+
+
+    /**
+     * Devolve os elementos que reagem a passagem do tempo.
+     * A lista e uma copia, por isso pode ser percorrida mesmo que algum elemento seja removido.
+     * @return elementos que implementam Tickable
+     */
+    public List<Tickable> getTickables() {
+        return elements.stream()
+                .filter(e -> e instanceof Tickable)
+                .map(e -> (Tickable) e)
+                .toList();
+    }
 }

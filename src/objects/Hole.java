@@ -1,9 +1,8 @@
 package objects;
 
-import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Hole extends GameElement implements PlayerMoveListener {
+public class Hole extends GameElement {
 
     /**
      * Cria um Hole na posicao indicada.
@@ -33,11 +32,10 @@ public class Hole extends GameElement implements PlayerMoveListener {
     }
 
     /**
-     * Depois de a Baba se mover, se o buraco estiver aberto, os objetos que estejam nele desaparecem.
-     * @param d direcao em que a Baba se moveu
+     * Se o buraco estiver aberto, os objetos que estejam nele desaparecem
+     * (incluindo o ghost). Chamado depois de todos os elementos se moverem.
      */
-    @Override
-    public void onPlayerMove(Direction d) {
+    public void swallow() {
         if (!isOpen())
             return ;
 
@@ -62,5 +60,12 @@ public class Hole extends GameElement implements PlayerMoveListener {
     @Override
     public String getName() {
         return "hole";
+    }
+
+    /**
+     * O buraco faz parte do mapa e nao desaparece com a explosao.
+     */
+    @Override
+    public void onExplosion() {
     }
 }

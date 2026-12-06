@@ -1,10 +1,13 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
+import java.util.List;
+
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Bomb extends GameElement {
+public class Bomb extends GameElement implements Tickable {
+
+    private static final int FUSE_TICKS = 10;
 
     private int bombTimer = -1;
 
@@ -35,18 +38,23 @@ public class Bomb extends GameElement {
     @Override
     public boolean push(Direction d, GameElement pusher){
         if (super.push(d, pusher)) {
-            if (pusher instanceof Baba)
-                bombTimer = 10;
+            if (pusher instanceof Baba && bombTimer < 0)
+                bombTimer = FUSE_TICKS;
             return true;
         }
         return false;
     }
 
     /**
-     * Faz passar um tick no rastilho (diminui o contador de 1).
+     * A cada tick, se o rastilho estiver aceso, desconta um tick e explode quando chega a zero.
      */
-    public void tickBombTimer() {
+    @Override
+    public void onTick() {
+        if (bombTimer <= 0)
+            return;
         bombTimer--;
+        if (bombTimer == 0)
+            explode();
     }
 
     /**
@@ -59,17 +67,15 @@ public class Bomb extends GameElement {
 
     /**
      * Explode: aplica onExplosion a tudo o que esta nas 8 posicoes adjacentes e remove a bomba.
-     * Se a Baba for atingida o nivel reinicia e a explosao termina logo.
+     * Se a Baba estiver na area, o nivel fica marcado como perdido (o motor reinicia o nivel).
      */
     public void explode() {
-        for (Point2D p : super.getPosition().getWideNeighbourhoodPoints()) {
-            for (GameElement e : getRoom().getTiles(p)) {
+        List<Point2D> area = getPosition().getWideNeighbourhoodPoints();
+        if (area.contains(getRoom().getPlayer().getPosition()))
+            getRoom().killPlayer();
+        for (Point2D p : area)
+            for (GameElement e : getRoom().getTiles(p))
                 e.onExplosion();
-                if (e instanceof Baba)
-                    return ;
-            }
-        }
-
         getRoom().removeElement(this);
     }
 

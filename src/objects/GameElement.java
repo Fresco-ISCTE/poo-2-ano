@@ -39,7 +39,7 @@ public abstract class GameElement implements ImageTile {
             return false;
 
         for (GameElement e : getRoom().getTiles(next)) {
-            if (!e.canBePushedTo(d, this) && !e.isPassable())
+            if (!e.canBePushedTo(d, this) && !e.isPassableBy(this))
                 return false;
         }
         return true;
@@ -60,6 +60,25 @@ public abstract class GameElement implements ImageTile {
      * @return true se for atravessavel
      */
     public boolean isPassable(){
+        return false;
+    }
+
+    /**
+     * Indica se um elemento especifico pode ocupar a mesma posicao que este.
+     * Por omissao depende apenas de isPassable(); as subclasses podem distinguir quem entra.
+     * @param who elemento que quer entrar
+     * @return true se who puder ficar em cima deste elemento
+     */
+    public boolean isPassableBy(GameElement who) {
+        return isPassable();
+    }
+
+    /**
+     * Indica se, no ultimo movimento, este elemento provocou a morte do jogador.
+     * Por omissao nunca provoca.
+     * @return true se o jogador deve morrer
+     */
+    public boolean hasKilledPlayer() {
         return false;
     }
 

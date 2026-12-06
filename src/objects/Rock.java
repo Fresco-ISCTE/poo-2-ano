@@ -13,13 +13,24 @@ public class Rock extends GameElement {
     }
 
     /**
-     * Pode ser empurrada por qualquer elemento.
+     * A pedra pode ser empurrada por qualquer elemento exceto o acido,
+     * que em vez de a empurrar entra na sua posicao e derrete-a.
      * @param pusher elemento que empurra
-     * @return sempre true
+     * @return true se pusher nao for um Acid
      */
     @Override
     protected boolean isPushableBy(GameElement pusher) {
-        return true;
+        return !(pusher instanceof Acid);
+    }
+
+    /**
+     * So o acido pode ficar em cima da pedra (para a derreter).
+     * @param who elemento que quer entrar
+     * @return true se who for um Acid
+     */
+    @Override
+    public boolean isPassableBy(GameElement who) {
+        return who instanceof Acid;
     }
 
     /**
