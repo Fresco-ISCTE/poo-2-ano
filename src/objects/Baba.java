@@ -2,7 +2,7 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Baba extends Character {
+public class Baba extends GameCharacter {
 
     /**
      * Cria a Baba numa posicao, virada para uma direcao.

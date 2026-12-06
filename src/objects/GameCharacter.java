@@ -3,7 +3,7 @@ package objects;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public abstract class Character extends GameElement{
+public abstract class GameCharacter extends GameElement{
 
     private String direction;
 
@@ -13,7 +13,7 @@ public abstract class Character extends GameElement{
      * @param position posicao inicial na grid
      * @param layer    camada de desenho
      */
-    protected Character(Point2D position, int layer, String direction) {
+    protected GameCharacter(Point2D position, int layer, String direction) {
         super(position, layer);
         this.direction = direction;
     }

@@ -3,7 +3,7 @@ package objects;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Ghost extends Character implements PlayerMoveListener {
+public class Ghost extends GameCharacter implements PlayerMoveListener {
 
     /**
      * Cria a ghost numa posicao, virada para uma direcao.
