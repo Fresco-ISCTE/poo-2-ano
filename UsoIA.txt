@@ -1,0 +1,39 @@
+BOX IS MAGIC: Projeto de Programacao Orientada aos Objetos 2026/2027
+====================================================================
+
+Grupo
+-----
+- João Afonso Fernandes de Oliveira Fresco 133237
+- Luís Cláudio dos Santos Fernandes 131054
+
+a) FERRAMENTA E VERSAO
+
+Claude (Anthropic), modelo Claude Opus 5.5, via claude.ai, novembro e dezembro de 2026.
+Claude (Anthropic), modelo Claude Sonnet 5.5, via claude ( app ), novembro e dezembro de 2026.
+
+b) FINALIDADE DO USO
+
+- Ajuda na interpretacao do enunciado e discussao do diagrama de classes.
+- Geracao de codigo para partes do jogo (ver seccao c).
+- Revisao do codigo e propostas de correcao.
+- Geracao de comentarios.
+- Diagramas UML.
+- Ajuda na criacao do readme
+
+Todo o codigo gerado pela AI foi lido, integrado e testado pelos dois.
+
+c) SECCOES E ELEMENTOS DO CODIGO
+
+1. Leitura dos niveis: Room (readRoom, parseHeader, readMapLine) e showRoom.
+
+2. Empurrar: GameElement (push) e GameCharacter.move.
+
+3. Regras: Sugestao da Property/PropertyWord e subclasses.
+
+4. Pontuacoes: leitura e escrita do ficheiro em Score e LevelScore.
+
+5. Sugestao do isPlayerOnLethal/isLethal/hasKilledPlayer.
+
+6. Bomb: Sugestao do onExplosion; Bomb (explode).
+
+7. Revisao (sem geracao de codigo) de todo o codigo e comentarios.
