@@ -3,8 +3,8 @@ BOX IS MAGIC: Projeto de Programacao Orientada aos Objetos 2026/2027
 
 Grupo
 -----
-- João Afonso Fernandes de Oliveira Fresco 133237
-- Luís Cláudio dos Santos Fernandes 131054
+- Joao Afonso Fernandes de Oliveira Fresco 133237
+- Luis Cláudio dos Santos Fernandes 131054
 
 a) FERRAMENTA E VERSAO
 
@@ -30,10 +30,12 @@ c) SECCOES E ELEMENTOS DO CODIGO
 
 3. Regras: Sugestao da Property/PropertyWord e subclasses.
 
-4. Pontuacoes: leitura e escrita do ficheiro em Score e LevelScore.
+4. Pontuacoes: leitura e escrita do ficheiro em Score e LevelScore; Score.compareTo (Comparable<Score>).
 
 5. Sugestao do isPlayerOnLethal/isLethal/hasKilledPlayer.
 
 6. Bomb: Sugestao do onExplosion; Bomb (explode).
 
 7. Revisao (sem geracao de codigo) de todo o codigo e comentarios.
+
+8. Comentarios Javadoc dos metodos: gerados com um script feito com a IA e revistos por nos.

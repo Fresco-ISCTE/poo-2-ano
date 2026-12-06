@@ -12,6 +12,14 @@ public class LevelScore {
     private final int moves;
     private final int restarts;
 
+    /**
+     * Cria o resultado de um nivel.
+     * @param gameUUID identificador do jogo a que o resultado pertence
+     * @param level numero do nivel
+     * @param time tempo gasto no nivel
+     * @param moves movimentos feitos no nivel
+     * @param restarts numero de reinicios do nivel
+     */
     public LevelScore(String gameUUID, int level, Duration time, int moves, int restarts) {
         this.gameUUID = gameUUID;
         this.level = level;

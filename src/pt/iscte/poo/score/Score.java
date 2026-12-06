@@ -19,6 +19,13 @@ public class Score implements Comparable<Score> {
     private final int totalMoves;
     private final Duration time;
 
+    /**
+     * Cria o resultado de um jogo completo.
+     * @param gameUUID identificador do jogo
+     * @param levelScores resultados de cada nivel
+     * @param totalMoves total de movimentos do jogo
+     * @param time tempo total do jogo
+     */
     public Score(String gameUUID, ArrayList<LevelScore> levelScores, int totalMoves, Duration time) {
         this.gameUUID = gameUUID;
         this.levelScores = levelScores;

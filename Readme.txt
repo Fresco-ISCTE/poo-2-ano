@@ -3,8 +3,8 @@ BOX IS MAGIC: Projeto de Programacao Orientada aos Objetos 2026/2027
 
 Grupo
 -----
-- João Afonso Fernandes de Oliveira Fresco 133237
-- Luís Cláudio dos Santos Fernandes 131054
+- Joao Afonso Fernandes de Oliveira Fresco 133237
+- Luis Cláudio dos Santos Fernandes 131054
 
 Como executar
 -------------
